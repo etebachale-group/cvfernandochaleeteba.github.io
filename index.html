@@ -230,6 +230,23 @@
     /* About */
     .about { display: grid; grid-template-columns: 1.1fr .9fr; gap: 56px; }
     .about p.big { font-size: 1.12rem; margin: 0 0 18px; }
+    /* Trayectoria */
+    .journey { display: grid; gap: 34px; }
+    .jy { display: grid; grid-template-columns: 170px 1fr; gap: 24px; padding-top: 26px; border-top: 1px solid rgba(27,23,18,.12); }
+    .jy .when { font-family: 'Bricolage Grotesque', sans-serif; font-size: 2rem; font-weight: 800; color: var(--terra); line-height: 1; }
+    .jy h3 { margin: 0 0 6px; font-size: 1.25rem; }
+    .jy p { margin: 0 0 14px; color: var(--muted); max-width: 46em; }
+    .jgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
+    .jgrid button { position: relative; padding: 0; border: 0; border-radius: 12px; overflow: hidden; cursor: zoom-in; aspect-ratio: 3/4; background: var(--sand); }
+    .jgrid img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform .35s; }
+    .jgrid button:hover img, .jgrid button:focus-visible img { transform: scale(1.05); }
+    .jgrid .play { position: absolute; inset: auto 8px 8px auto; background: rgba(27,23,18,.78); color: #fff; font-size: .75rem; padding: 3px 9px; border-radius: 999px; }
+    .lb { border: 0; padding: 0; background: transparent; max-width: 94vw; max-height: 92vh; }
+    .lb::backdrop { background: rgba(15,12,9,.9); }
+    .lb img, .lb video { display: block; max-width: 94vw; max-height: 82vh; border-radius: 10px; margin: 0 auto; }
+    .lb .cap { color: #F6EFE2; text-align: center; margin: 10px 0 0; font-size: .95rem; }
+    .lb .x { position: fixed; top: 14px; right: 18px; background: #F6EFE2; border: 0; border-radius: 999px; width: 40px; height: 40px; font-size: 1.3rem; cursor: pointer; }
+    @media (max-width: 720px) { .jy { grid-template-columns: 1fr; gap: 8px; } .jy .when { font-size: 1.5rem; } .jgrid { grid-template-columns: repeat(2, 1fr); } }
     .timeline { list-style: none; margin: 0; padding: 0; border-left: 3px solid var(--sand); }
     .timeline li { position: relative; padding: 0 0 20px 22px; }
     .timeline li::before { content: ""; position: absolute; left: -8px; top: 6px; width: 13px; height: 13px; border-radius: 50%; background: var(--gold); border: 3px solid var(--cream); }
@@ -308,6 +325,7 @@
         <ul>
           <li><a href="#ventures" data-i18n="nav.ventures">Ventures</a></li>
           <li><a href="#work" data-i18n="nav.work">Work</a></li>
+          <li><a href="#journey" data-i18n="nav.journey">Journey</a></li>
           <li><a href="#about" data-i18n="nav.about">About</a></li>
           <li><a href="#contact" data-i18n="nav.contact">Contact</a></li>
         </ul>
@@ -489,6 +507,19 @@
       </div>
     </section>
 
+    <!-- JOURNEY -->
+    <section id="journey" style="padding-top:0">
+      <div class="wrap">
+        <div class="sec-head reveal">
+          <span class="eyebrow" data-i18n="jy.eyebrow">Journey</span>
+          <h2 data-i18n="jy.title">Moments that shaped my path</h2>
+          <p data-i18n="jy.sub">From the music studio and TV sets to logistics in Accra: the work behind the work.</p>
+        </div>
+        <div class="journey" id="journeyList"></div>
+      </div>
+      <dialog class="lb" id="lb" aria-label="Photo"><button class="x" type="button" aria-label="Close">×</button><div id="lbBody"></div><p class="cap" id="lbCap"></p></dialog>
+    </section>
+
     <!-- ABOUT -->
     <section id="about" style="background: var(--sand)">
       <div class="wrap about">
@@ -566,9 +597,34 @@
       ['photostudio', 'Photostudio', 'photostudio.svg', 'https://github.com/etebachale-group/', 'done', 'done', ['Responsive photography portfolio with gallery and contact.', 'Portfolio fotográfico responsive con galería y contacto.', 'Portfolio photo responsive avec galerie.']]
     ];
 
+    // [year, title, [en, es, fr], media...]  media: name (photo) or 'v:name' (video)
+    var JOURNEY = [
+      ['2025', 'IPMC · Professional Diploma', ['Graduation day: Professional Diploma at IPMC, Accra.', 'Día de graduación: Professional Diploma en IPMC, Accra.', 'Jour de remise de diplôme : Professional Diploma à l’IPMC, Accra.'], '2025-graduacion-1', '2025-graduacion-2', 'v:2025-graduacion-video'],
+      ['2025', 'Abeme Modjobuy Envíos', ['Promotional photo shoot for Abeme Modjobuy Envíos.', 'Sesión de fotos de promoción de Abeme Modjobuy Envíos.', 'Séance photo promotionnelle pour Abeme Modjobuy Envíos.'], '2025-abeme-2', '2025-abeme-3', '2025-abeme-1', 'v:2025-abeme-video'],
+      ['2023', 'Ace Educational Tour', ['Ace School of Languages educational tour to the Kwame Nkrumah Memorial Park, Accra.', 'Excursión educativa de Ace School of Languages al Kwame Nkrumah Memorial Park, Accra.', 'Sortie éducative de l’Ace School of Languages au Kwame Nkrumah Memorial Park, Accra.'], '2023-ace-1', '2023-ace-2', '2023-ace-3', '2023-ace-4'],
+      ['2021', 'Joncham Awards', ['On the red carpet at the Joncham Awards.', 'En la alfombra roja de los Joncham Awards.', 'Sur le tapis rouge des Joncham Awards.'], '2021-joncham-1', '2021-joncham-2'],
+      ['2021–22', 'Fama GV', ['Audiovisual producer on the Fama GV TV show.', 'Productor audiovisual del programa de televisión Fama GV.', 'Producteur audiovisuel de l’émission télévisée Fama GV.'], '2021-fama-gv-1', '2021-fama-gv-2', '2022-fama-gv-plato'],
+      ['2019', 'Nkeng Prod', ['In the studio with Nkeng Prod: recording and production.', 'En el estudio con Nkeng Prod: grabación y producción.', 'En studio avec Nkeng Prod : enregistrement et production.'], '2019-nkeng-estudio']
+    ];
+
+    function renderJourney(lang) {
+      var i = LANGS.indexOf(lang), html = '';
+      JOURNEY.forEach(function (g) {
+        var items = '';
+        g.slice(3).forEach(function (m) {
+          var vid = m.indexOf('v:') === 0, n = vid ? m.slice(2) : m;
+          var thumb = 'assets/trayectoria/' + n + (vid ? '-poster.jpg' : '-sm.webp');
+          items += '<button type="button" data-src="assets/trayectoria/' + n + (vid ? '.mp4' : '.webp') + '" data-vid="' + (vid ? 1 : 0) + '" data-cap="' + g[1] + ' · ' + g[0] + '">' +
+            '<img src="' + thumb + '" alt="' + g[1] + ' · ' + g[0] + '" loading="lazy">' + (vid ? '<span class="play">▶ ' + T[lang]['jy.video'] + '</span>' : '') + '</button>';
+        });
+        html += '<article class="jy reveal in"><div class="when">' + g[0] + '</div><div><h3>' + g[1] + '</h3><p>' + g[2][i] + '</p><div class="jgrid">' + items + '</div></div></article>';
+      });
+      document.getElementById('journeyList').innerHTML = html;
+    }
+
     var T = {
       en: {
-        'skip': 'Skip to content', 'nav.ventures': 'Ventures', 'nav.work': 'Work', 'nav.about': 'About', 'nav.contact': 'Contact',
+        'skip': 'Skip to content', 'nav.journey': 'Journey', 'jy.eyebrow': 'Journey', 'jy.title': 'Moments that shaped my path', 'jy.sub': 'From the music studio and TV sets to logistics in Accra: the work behind the work.', 'jy.video': 'Video', 'nav.ventures': 'Ventures', 'nav.work': 'Work', 'nav.about': 'About', 'nav.contact': 'Contact',
         'hero.eyebrow': 'Founder · Eteba Chale Group',
         'hero.lead': 'I build and run businesses that connect Equatorial Guinea and Ghana — logistics, commerce and fintech — and I write the software behind them.',
         'hero.cta1': 'See my ventures', 'hero.cta2': 'Talk on WhatsApp',
@@ -604,7 +660,7 @@
         'foot': 'Malabo · Accra'
       },
       es: {
-        'skip': 'Saltar al contenido', 'nav.ventures': 'Negocios', 'nav.work': 'Proyectos', 'nav.about': 'Sobre mí', 'nav.contact': 'Contacto',
+        'skip': 'Saltar al contenido', 'nav.journey': 'Trayectoria', 'jy.eyebrow': 'Trayectoria', 'jy.title': 'Momentos que marcaron mi camino', 'jy.sub': 'Del estudio de música y los platós de televisión a la logística en Accra: el trabajo detrás del trabajo.', 'jy.video': 'Vídeo', 'nav.ventures': 'Negocios', 'nav.work': 'Proyectos', 'nav.about': 'Sobre mí', 'nav.contact': 'Contacto',
         'hero.eyebrow': 'Fundador · Eteba Chale Group',
         'hero.lead': 'Creo y dirijo negocios que conectan Guinea Ecuatorial y Ghana — logística, comercio y fintech — y escribo el software que los mueve.',
         'hero.cta1': 'Ver mis negocios', 'hero.cta2': 'Hablar por WhatsApp',
@@ -640,7 +696,7 @@
         'foot': 'Malabo · Accra'
       },
       fr: {
-        'skip': 'Aller au contenu', 'nav.ventures': 'Entreprises', 'nav.work': 'Projets', 'nav.about': 'À propos', 'nav.contact': 'Contact',
+        'skip': 'Aller au contenu', 'nav.journey': 'Parcours', 'jy.eyebrow': 'Parcours', 'jy.title': 'Les moments qui ont marqué mon parcours', 'jy.sub': 'Du studio de musique et des plateaux télé à la logistique à Accra : le travail derrière le travail.', 'jy.video': 'Vidéo', 'nav.ventures': 'Entreprises', 'nav.work': 'Projets', 'nav.about': 'À propos', 'nav.contact': 'Contact',
         'hero.eyebrow': 'Fondateur · Eteba Chale Group',
         'hero.lead': 'Je crée et dirige des entreprises qui relient la Guinée équatoriale et le Ghana — logistique, commerce et fintech — et j’écris le logiciel qui les fait tourner.',
         'hero.cta1': 'Voir mes entreprises', 'hero.cta2': 'Écrire sur WhatsApp',
@@ -703,6 +759,7 @@
         b.setAttribute('aria-pressed', b.dataset.lang === lang ? 'true' : 'false');
       });
       renderMore(lang);
+      renderJourney(lang);
       try { localStorage.setItem('preferredLang', lang); } catch (e) {}
     }
 
@@ -722,6 +779,20 @@
     menu.addEventListener('click', function (e) {
       if (e.target.tagName === 'A') { menu.classList.remove('open'); btn.setAttribute('aria-expanded', 'false'); }
     });
+
+    var lb = document.getElementById('lb'), lbBody = document.getElementById('lbBody');
+    document.getElementById('journeyList').addEventListener('click', function (e) {
+      var b = e.target.closest('button[data-src]'); if (!b || !lb.showModal) return;
+      lbBody.innerHTML = b.dataset.vid === '1'
+        ? '<video src="' + b.dataset.src + '" controls autoplay muted playsinline loop></video>'
+        : '<img src="' + b.dataset.src + '" alt="' + b.dataset.cap + '">';
+      document.getElementById('lbCap').textContent = b.dataset.cap;
+      lb.showModal();
+    });
+    function closeLb() { lb.close(); }
+    lb.querySelector('.x').addEventListener('click', closeLb);
+    lb.addEventListener('click', function (e) { if (e.target === lb) closeLb(); });
+    lb.addEventListener('close', function () { lbBody.innerHTML = ''; });
 
     document.getElementById('year').textContent = new Date().getFullYear();
 
