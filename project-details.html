@@ -463,6 +463,14 @@
         font-size: 1.4rem;
       }
     }
+      /* Ajustes rediseño 2026-12 */
+    .project-hero[style*="flex"] ~ #readme-content > h1:first-child { display: none; }
+    .project-hero-text { min-width: 0; }
+    .project-hero-text h1 { overflow-wrap: anywhere; }
+    @media (max-width: 640px) {
+      .project-hero { flex-direction: column; align-items: flex-start; gap: 16px; }
+      .project-hero-text h1 { font-size: 1.8rem; }
+    }
   </style>
   <script src="projects-data.js"></script>
 </head>
@@ -502,7 +510,7 @@
         </div>
         <div class="project-hero-text">
           <h1 id="detailHeroTitle"></h1>
-          <p id="detailHeroSub">Caso de Estudio y Visión Informativa</p>
+          <p id="detailHeroSub">Ficha del proyecto</p>
         </div>
       </div>
 
@@ -561,21 +569,21 @@
           toc: '📍 ÍNDICE DEL PROYECTO',
           notFound: 'Detalles del proyecto no encontrados.',
           noProject: 'No se especificó ningún proyecto.',
-          sub: 'Caso de Estudio y Visión Informativa'
+          sub: 'Ficha del proyecto'
         },
         en: {
           back: '← Back to Portfolio',
           toc: '📍 PROJECT INDEX',
           notFound: 'Project details not found.',
           noProject: 'No project specified.',
-          sub: 'Case Study & Informative Overview'
+          sub: 'Project overview'
         },
         fr: {
           back: '← Retour au Portfolio',
           toc: '📍 INDEX DU PROJET',
           notFound: 'Détails du projet non trouvés.',
           noProject: 'Aucun projet spécifié.',
-          sub: 'Étude de cas et vue d’ensemble'
+          sub: 'Aperçu du projet'
         }
       };
 
@@ -695,7 +703,7 @@
           
           let markdownText = '';
           if (typeof projectInfo === 'object') {
-            markdownText = projectInfo[lang] || projectInfo['es'] || projectInfo['en'] || '';
+            markdownText = projectInfo[lang] || (lang === 'fr' ? projectInfo['en'] : null) || projectInfo['es'] || projectInfo['en'] || '';
           } else {
             markdownText = projectInfo;
           }
@@ -707,7 +715,7 @@
             
             // Extract clean title
             const firstHeading = markdownText.match(/^#\s+(.+)$/m);
-            const cleanTitle = firstHeading ? firstHeading[1].replace(/[^\w\s-]/gi, '').trim() : projectId.replace(/-/g, ' ').toUpperCase();
+            const cleanTitle = firstHeading ? firstHeading[1].replace(/[\p{Extended_Pictographic}\uFE0F]/gu, '').trim() : projectId.replace(/-/g, ' ').toUpperCase();
             
             detailHeroTitle.textContent = cleanTitle;
             projectHero.style.display = 'flex';
